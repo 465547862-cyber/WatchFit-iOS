@@ -1,0 +1,38 @@
+workflows:
+  watchfit-ios-ipa:
+    name: Build WatchFit iOS IPA (Unsigned)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen (fast prebuilt binary)
+        script: |
+          curl -fsSL -L https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o xcodegen.zip
+          unzip -q xcodegen.zip -d xcodegen-bin
+          chmod +x xcodegen-bin/xcodegen/bin/xcodegen
+          export PATH="$PWD/xcodegen-bin/xcodegen/bin:$PATH"
+          xcodegen generate
+
+      - name: Build unsigned WatchFit iOS + watchOS app
+        script: |
+          xcodebuild \
+            -project WatchFit.xcodeproj \
+            -scheme WatchFit \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package WatchFit.ipa
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/WatchFit.app Payload/
+          zip -r -y WatchFit.ipa Payload
+          ls -lh WatchFit.ipa
+
+    artifacts:
+      - WatchFit.ipa
