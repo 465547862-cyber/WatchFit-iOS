@@ -9,6 +9,7 @@ struct TrainingView: View {
     @State private var showPlateCalc = false
     @State private var showProgressSheet = false
     @State private var showTutorialLibrary = false
+    @State private var showFormCheck = false
 
     var body: some View {
         NavigationStack {
@@ -74,6 +75,33 @@ struct TrainingView: View {
                             LinearGradient(colors: [Color.cyan.opacity(0.14), Color(white: 0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 18))
+                    }
+
+                    // AI Camera Form Check Banner
+                    Button {
+                        showFormCheck = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "figure.strengthtraining.traditional")
+                                .font(.title2)
+                                .foregroundColor(.black)
+                                .padding(8)
+                                .background(Color.cyan)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("AI 相机动作纠错（实时骨架 + 教练点评）")
+                                    .font(.subheadline.bold())
+                                    .foregroundColor(.white)
+                                Text("打开相机实时测深蹲/硬拉/卧推角度，抓拍 AI 评分纠错")
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                        }
+                        .padding(14)
+                        .background(Color(white: 0.11))
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
 
                     // Quick Utility Row: Exercise Tutorials + 1RM Analytics + Plate Calculator
@@ -270,6 +298,9 @@ struct TrainingView: View {
             }
             .sheet(isPresented: $showTutorialLibrary) {
                 ExerciseLibrarySheet()
+            }
+            .sheet(isPresented: $showFormCheck) {
+                FormCheckSheet()
             }
         }
     }
