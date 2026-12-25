@@ -8,6 +8,7 @@ struct TrainingView: View {
     @State private var showNewTemplate = false
     @State private var showPlateCalc = false
     @State private var showProgressSheet = false
+    @State private var showTutorialLibrary = false
 
     var body: some View {
         NavigationStack {
@@ -75,12 +76,24 @@ struct TrainingView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 18))
                     }
 
-                    // Quick Utility Row: 1RM Analytics + Plate Calculator
-                    HStack(spacing: 10) {
+                    // Quick Utility Row: Exercise Tutorials + 1RM Analytics + Plate Calculator
+                    HStack(spacing: 8) {
+                        Button {
+                            showTutorialLibrary = true
+                        } label: {
+                            Label("动作教程", systemImage: "book.fill")
+                                .font(.caption.bold())
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 11)
+                                .background(Color(white: 0.13))
+                                .foregroundColor(Color(red: 0.57, green: 0.91, blue: 0.16))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+
                         Button {
                             showProgressSheet = true
                         } label: {
-                            Label("动作 1RM / PR", systemImage: "chart.line.uptrend.xyaxis")
+                            Label("1RM / PR", systemImage: "chart.line.uptrend.xyaxis")
                                 .font(.caption.bold())
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
@@ -92,7 +105,7 @@ struct TrainingView: View {
                         Button {
                             showPlateCalc = true
                         } label: {
-                            Label("杠铃配重计算", systemImage: "scalemass.fill")
+                            Label("配重计算", systemImage: "scalemass.fill")
                                 .font(.caption.bold())
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
@@ -170,6 +183,11 @@ struct TrainingView: View {
                                 .background(Color(red: 0.57, green: 0.91, blue: 0.16))
                                 .foregroundColor(.black)
                                 .clipShape(Capsule())
+                            }
+                            if let warmup = tpl.warmupTips, !warmup.isEmpty {
+                                Text(warmup)
+                                    .font(.caption2)
+                                    .foregroundColor(.orange)
                             }
                             let names = tpl.exercises.map { "\($0.exerciseName) \($0.targetSets)×\($0.targetReps)" }.joined(separator: " · ")
                             Text(names).font(.caption).foregroundColor(.secondary).lineLimit(2)
@@ -249,6 +267,9 @@ struct TrainingView: View {
             .sheet(isPresented: $showPlateCalc) { PlateCalculatorSheet() }
             .sheet(isPresented: $showProgressSheet) {
                 ExerciseProgressSheet(selectedExerciseName: store.allExercises.first?.name ?? "杠铃平板卧推")
+            }
+            .sheet(isPresented: $showTutorialLibrary) {
+                ExerciseLibrarySheet()
             }
         }
     }
@@ -383,6 +404,7 @@ struct ExerciseSessionCard: View {
     @Binding var exercise: WorkoutExerciseLog
     @State private var showNoteAlert = false
     @State private var noteDraft = ""
+    @State private var showTutorial = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -414,6 +436,13 @@ struct ExerciseSessionCard: View {
                     }
                 }
                 Spacer()
+                Button {
+                    showTutorial = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.title3)
+                        .foregroundColor(.cyan)
+                }
                 Menu {
                     Button("器械/动作备注") {
                         noteDraft = store.exerciseNotes[exercise.exerciseName] ?? ""
@@ -517,6 +546,9 @@ struct ExerciseSessionCard: View {
             Button("取消", role: .cancel) {}
         } message: {
             Text("备注会永久关联「\(exercise.exerciseName)」，每次开练自动显示。")
+        }
+        .sheet(isPresented: $showTutorial) {
+            ExerciseTutorialSheet(exerciseName: exercise.exerciseName, muscleGroup: exercise.muscleGroup)
         }
     }
 }

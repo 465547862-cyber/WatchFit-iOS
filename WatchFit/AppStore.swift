@@ -31,6 +31,8 @@ final class AppStore: ObservableObject {
         ExerciseDefinition(name: "蝴蝶机夹胸", muscleGroup: .chest, defaultRestSeconds: 60),
         ExerciseDefinition(name: "双杠臂屈伸", muscleGroup: .chest, defaultRestSeconds: 90),
         ExerciseDefinition(name: "龙门架夹胸", muscleGroup: .chest, defaultRestSeconds: 60),
+        ExerciseDefinition(name: "绳索夹胸(下胸)", muscleGroup: .chest, defaultRestSeconds: 60),
+        ExerciseDefinition(name: "单手钢线下拉", muscleGroup: .back, defaultRestSeconds: 75),
         ExerciseDefinition(name: "引体向上", muscleGroup: .back, defaultRestSeconds: 120),
         ExerciseDefinition(name: "高位下拉", muscleGroup: .back, defaultRestSeconds: 90),
         ExerciseDefinition(name: "杠铃俯身划船", muscleGroup: .back, defaultRestSeconds: 120),
@@ -54,11 +56,55 @@ final class AppStore: ObservableObject {
         ExerciseDefinition(name: "绳索卷腹", muscleGroup: .core, defaultRestSeconds: 45)
     ]
 
-    /// Two classic 3-day splits: Classic (胸三头/背二头/腿肩) + PPL (推/拉/腿)
+    /// Tan Chengyi 3-Day Split (练3休1: 推/拉/腿) + Classic 3-Day Split (胸三头/背二头/腿肩)
     static let defaultTemplates: [WorkoutTemplate] = [
         WorkoutTemplate(
-            name: "三分化 A · 胸 + 三头",
-            subtitle: "经典三分化 Day 1 · 约 55 分钟",
+            name: "谭成义三分化 Day 1 · 推日",
+            subtitle: "练3休1 · 胸 + 肩前中束 + 二头收尾（质量 > 重量）",
+            splitTag: "谭成义三分化",
+            warmupTips: "热身：弹力带绕肩 → 弹力带前后拉 → 龙门架轻重量虎口推激活胸肩",
+            exercises: [
+                TemplateExerciseItem(exerciseName: "蝴蝶机夹胸", muscleGroup: .chest, targetSets: 3, targetReps: 12, defaultWeightKg: 40, restSeconds: 60),
+                TemplateExerciseItem(exerciseName: "杠铃平板卧推", muscleGroup: .chest, targetSets: 4, targetReps: 8, defaultWeightKg: 60, restSeconds: 120),
+                TemplateExerciseItem(exerciseName: "上斜哑铃卧推", muscleGroup: .chest, targetSets: 4, targetReps: 10, defaultWeightKg: 22.5, restSeconds: 90),
+                TemplateExerciseItem(exerciseName: "双杠臂屈伸", muscleGroup: .chest, targetSets: 3, targetReps: 10, defaultWeightKg: 0, restSeconds: 90),
+                TemplateExerciseItem(exerciseName: "绳索夹胸(下胸)", muscleGroup: .chest, targetSets: 3, targetReps: 12, defaultWeightKg: 15, restSeconds: 60),
+                TemplateExerciseItem(exerciseName: "坐姿哑铃推举", muscleGroup: .shoulders, targetSets: 3, targetReps: 10, defaultWeightKg: 17.5, restSeconds: 90),
+                TemplateExerciseItem(exerciseName: "哑铃侧平举", muscleGroup: .shoulders, targetSets: 4, targetReps: 15, defaultWeightKg: 7.5, restSeconds: 60),
+                TemplateExerciseItem(exerciseName: "哑铃二头弯举", muscleGroup: .arms, targetSets: 3, targetReps: 12, defaultWeightKg: 12.5, restSeconds: 60)
+            ]
+        ),
+        WorkoutTemplate(
+            name: "谭成义三分化 Day 2 · 拉日",
+            subtitle: "练3休1 · 单侧激活背部 + 后束 + 二头（沉肩控制离心）",
+            splitTag: "谭成义三分化",
+            warmupTips: "热身：泡沫轴滚揉上背 → 弹力带肩袖外旋 → 核心激活",
+            exercises: [
+                TemplateExerciseItem(exerciseName: "单手钢线下拉", muscleGroup: .back, targetSets: 3, targetReps: 12, defaultWeightKg: 20, restSeconds: 75),
+                TemplateExerciseItem(exerciseName: "高位下拉", muscleGroup: .back, targetSets: 4, targetReps: 10, defaultWeightKg: 55, restSeconds: 90),
+                TemplateExerciseItem(exerciseName: "坐姿绳索划船", muscleGroup: .back, targetSets: 4, targetReps: 12, defaultWeightKg: 50, restSeconds: 90),
+                TemplateExerciseItem(exerciseName: "单臂哑铃划船", muscleGroup: .back, targetSets: 3, targetReps: 12, defaultWeightKg: 22.5, restSeconds: 75),
+                TemplateExerciseItem(exerciseName: "绳索面拉", muscleGroup: .shoulders, targetSets: 4, targetReps: 15, defaultWeightKg: 20, restSeconds: 60),
+                TemplateExerciseItem(exerciseName: "牧师凳弯举", muscleGroup: .arms, targetSets: 3, targetReps: 12, defaultWeightKg: 20, restSeconds: 60)
+            ]
+        ),
+        WorkoutTemplate(
+            name: "谭成义三分化 Day 3 · 腿臀日",
+            subtitle: "练3休1 · 先复合后孤立 + 核心（下肢地基稳定）",
+            splitTag: "谭成义三分化",
+            warmupTips: "热身：踝关节活动度 → 髋外展/内收激活 → 空杆深蹲 2 组",
+            exercises: [
+                TemplateExerciseItem(exerciseName: "杠铃深蹲", muscleGroup: .legs, targetSets: 4, targetReps: 8, defaultWeightKg: 80, restSeconds: 150),
+                TemplateExerciseItem(exerciseName: "罗马尼亚硬拉", muscleGroup: .legs, targetSets: 4, targetReps: 10, defaultWeightKg: 60, restSeconds: 120),
+                TemplateExerciseItem(exerciseName: "倒蹬机腿举", muscleGroup: .legs, targetSets: 3, targetReps: 12, defaultWeightKg: 120, restSeconds: 90),
+                TemplateExerciseItem(exerciseName: "坐姿腿屈伸", muscleGroup: .legs, targetSets: 3, targetReps: 15, defaultWeightKg: 40, restSeconds: 60),
+                TemplateExerciseItem(exerciseName: "俯卧腿弯举", muscleGroup: .legs, targetSets: 3, targetReps: 15, defaultWeightKg: 35, restSeconds: 60),
+                TemplateExerciseItem(exerciseName: "悬垂举腿", muscleGroup: .core, targetSets: 3, targetReps: 12, defaultWeightKg: 0, restSeconds: 60)
+            ]
+        ),
+        WorkoutTemplate(
+            name: "经典三分化 A · 胸 + 三头",
+            subtitle: "备用三分化 · 约 55 分钟",
             splitTag: "经典三分化",
             exercises: [
                 TemplateExerciseItem(exerciseName: "杠铃平板卧推", muscleGroup: .chest, targetSets: 4, targetReps: 8, defaultWeightKg: 60, restSeconds: 120),
@@ -69,8 +115,8 @@ final class AppStore: ObservableObject {
             ]
         ),
         WorkoutTemplate(
-            name: "三分化 B · 背 + 二头",
-            subtitle: "经典三分化 Day 2 · 约 55 分钟",
+            name: "经典三分化 B · 背 + 二头",
+            subtitle: "备用三分化 · 约 55 分钟",
             splitTag: "经典三分化",
             exercises: [
                 TemplateExerciseItem(exerciseName: "引体向上", muscleGroup: .back, targetSets: 4, targetReps: 8, defaultWeightKg: 70, restSeconds: 120),
@@ -81,8 +127,8 @@ final class AppStore: ObservableObject {
             ]
         ),
         WorkoutTemplate(
-            name: "三分化 C · 腿 + 肩",
-            subtitle: "经典三分化 Day 3 · 约 60 分钟",
+            name: "经典三分化 C · 腿 + 肩",
+            subtitle: "备用三分化 · 约 60 分钟",
             splitTag: "经典三分化",
             exercises: [
                 TemplateExerciseItem(exerciseName: "杠铃深蹲", muscleGroup: .legs, targetSets: 4, targetReps: 8, defaultWeightKg: 80, restSeconds: 150),
@@ -91,18 +137,6 @@ final class AppStore: ObservableObject {
                 TemplateExerciseItem(exerciseName: "坐姿哑铃推举", muscleGroup: .shoulders, targetSets: 4, targetReps: 10, defaultWeightKg: 17.5, restSeconds: 90),
                 TemplateExerciseItem(exerciseName: "哑铃侧平举", muscleGroup: .shoulders, targetSets: 4, targetReps: 15, defaultWeightKg: 7.5, restSeconds: 60),
                 TemplateExerciseItem(exerciseName: "绳索面拉", muscleGroup: .shoulders, targetSets: 3, targetReps: 15, defaultWeightKg: 20, restSeconds: 60)
-            ]
-        ),
-        WorkoutTemplate(
-            name: "PPL 推日 · 胸肩三头",
-            subtitle: "推拉腿三分化 · 约 55 分钟",
-            splitTag: "PPL 三分化",
-            exercises: [
-                TemplateExerciseItem(exerciseName: "杠铃平板卧推", muscleGroup: .chest, targetSets: 4, targetReps: 8, defaultWeightKg: 60, restSeconds: 120),
-                TemplateExerciseItem(exerciseName: "上斜哑铃卧推", muscleGroup: .chest, targetSets: 4, targetReps: 10, defaultWeightKg: 22.5, restSeconds: 90),
-                TemplateExerciseItem(exerciseName: "坐姿哑铃推举", muscleGroup: .shoulders, targetSets: 3, targetReps: 10, defaultWeightKg: 17.5, restSeconds: 90),
-                TemplateExerciseItem(exerciseName: "哑铃侧平举", muscleGroup: .shoulders, targetSets: 4, targetReps: 15, defaultWeightKg: 7.5, restSeconds: 60),
-                TemplateExerciseItem(exerciseName: "绳索三头下压", muscleGroup: .arms, targetSets: 3, targetReps: 12, defaultWeightKg: 25, restSeconds: 60)
             ]
         )
     ]
@@ -242,8 +276,8 @@ final class AppStore: ObservableObject {
 
     // MARK: - 3-Day Split Rotation Recommendation
     var recommendedNextTemplate: WorkoutTemplate? {
-        let classic = templates.filter { $0.splitTag == "经典三分化" }
-        let pool = classic.count >= 3 ? classic : templates
+        let tan = templates.filter { $0.splitTag == "谭成义三分化" }
+        let pool = tan.count >= 3 ? tan : templates
         guard !pool.isEmpty else { return nil }
         guard let lastSession = completedSessions.first else { return pool.first }
         if let idx = pool.firstIndex(where: { $0.name == lastSession.planName }) {

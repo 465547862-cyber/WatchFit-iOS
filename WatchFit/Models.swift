@@ -181,6 +181,7 @@ struct WorkoutTemplate: Codable, Identifiable {
     var name: String
     var subtitle: String
     var splitTag: String = "三分化"
+    var warmupTips: String? = nil
     var exercises: [TemplateExerciseItem]
 }
 
