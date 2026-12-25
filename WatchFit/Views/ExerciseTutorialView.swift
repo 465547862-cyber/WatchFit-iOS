@@ -238,6 +238,9 @@ struct ExerciseTutorialSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    // Built-in 60fps Offline Animated Form Demo (no external video jump)
+                    ExerciseAnimationCard(exerciseName: guide.exerciseName, muscleGroup: guide.muscleGroup)
+
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text(guide.muscleGroup.rawValue)
@@ -292,19 +295,6 @@ struct ExerciseTutorialSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.yellow.opacity(0.12))
                     .clipShape(RoundedRectangle(cornerRadius: 16))
-
-                    if let encoded = "谭成义 \(guide.exerciseName) 教程".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-                       let url = URL(string: "https://search.bilibili.com/all?keyword=\(encoded)") {
-                        Link(destination: url) {
-                            Label("去 B 站看「\(guide.exerciseName)」视频示范", systemImage: "play.rectangle.fill")
-                                .font(.subheadline.bold())
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 13)
-                                .background(Color(red: 0.98, green: 0.45, blue: 0.60))
-                                .foregroundColor(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                        }
-                    }
                 }
                 .padding(16)
             }
@@ -331,6 +321,195 @@ struct ExerciseTutorialSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(white: 0.10))
         .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+// MARK: - Built-in 60fps Offline Animated Exercise Demonstration
+struct ExerciseAnimationCard: View {
+    let exerciseName: String
+    let muscleGroup: MuscleGroup
+
+    private enum MotionPattern {
+        case squat, hinge, press, pulldown, row, fly, curl
+    }
+
+    private var pattern: MotionPattern {
+        if exerciseName.contains("深蹲") || exerciseName.contains("腿举") || exerciseName.contains("分腿") { return .squat }
+        if exerciseName.contains("硬拉") { return .hinge }
+        if exerciseName.contains("卧推") || exerciseName.contains("推举") || exerciseName.contains("臂屈伸") { return .press }
+        if exerciseName.contains("下拉") || exerciseName.contains("引体") { return .pulldown }
+        if exerciseName.contains("划船") || exerciseName.contains("面拉") { return .row }
+        if exerciseName.contains("夹胸") || exerciseName.contains("侧平举") || exerciseName.contains("飞鸟") { return .fly }
+        return .curl
+    }
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let cycle = 4.0 // 1.2s concentric, 0.6s peak hold, 2.2s slow eccentric
+            let t = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: cycle)
+            let (progress, phaseLabel, phaseColor): (Double, String, Color) = {
+                if t < 1.2 {
+                    return (t / 1.2, "向心发力", Color(red: 0.57, green: 0.91, blue: 0.16))
+                } else if t < 1.8 {
+                    return (1.0, "顶峰收缩 · 停顿", .orange)
+                } else {
+                    let p = 1.0 - ((t - 1.8) / 2.2)
+                    return (max(0, p), "离心慢放 2–3 秒", .cyan)
+                }
+            }()
+
+            VStack(spacing: 10) {
+                HStack {
+                    Label("本地实时动作示范（离线秒开）", systemImage: "figure.strengthtraining.traditional")
+                        .font(.caption.bold())
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Text(phaseLabel)
+                        .font(.caption.bold())
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3)
+                        .background(phaseColor.opacity(0.2))
+                        .foregroundColor(phaseColor)
+                        .clipShape(Capsule())
+                }
+
+                Canvas { ctx, size in
+                    drawStickDemo(ctx: ctx, size: size, p: progress, accent: phaseColor)
+                }
+                .frame(height: 155)
+                .background(Color(white: 0.06))
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .padding(14)
+            .background(Color(white: 0.10))
+            .clipShape(RoundedRectangle(cornerRadius: 18))
+        }
+    }
+
+    private func drawStickDemo(ctx: GraphicsContext, size: CGSize, p: Double, accent: Color) {
+        let cx = size.width * 0.5
+        let floorY = size.height * 0.86
+
+        var floorPath = Path()
+        floorPath.move(to: CGPoint(x: 24, y: floorY))
+        floorPath.addLine(to: CGPoint(x: size.width - 24, y: floorY))
+        ctx.stroke(floorPath, with: .color(.gray.opacity(0.3)), lineWidth: 1.5)
+
+        func line(_ a: CGPoint, _ b: CGPoint, color: Color = .white, width: CGFloat = 4) {
+            var path = Path()
+            path.move(to: a)
+            path.addLine(to: b)
+            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round))
+        }
+
+        func dot(_ c: CGPoint, r: CGFloat = 5, color: Color = .cyan) {
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)), with: .color(color))
+        }
+
+        switch pattern {
+        case .squat:
+            let drop = CGFloat(p) * 38
+            let ankle = CGPoint(x: cx, y: floorY - 4)
+            let knee = CGPoint(x: cx + 16 + CGFloat(p) * 14, y: floorY - 38 + drop * 0.35)
+            let hip = CGPoint(x: cx - 10 - CGFloat(p) * 18, y: floorY - 72 + drop)
+            let shoulder = CGPoint(x: hip.x + 14 + CGFloat(p) * 10, y: hip.y - 42 + drop * 0.1)
+            let head = CGPoint(x: shoulder.x + 4, y: shoulder.y - 16)
+            line(ankle, knee, color: accent, width: 5)
+            line(knee, hip, color: accent, width: 5)
+            line(hip, shoulder)
+            dot(head, r: 9, color: .white)
+            dot(shoulder, r: 6, color: .orange)
+
+        case .hinge:
+            let ankle = CGPoint(x: cx, y: floorY - 4)
+            let knee = CGPoint(x: cx + 6, y: floorY - 40)
+            let hip = CGPoint(x: cx - CGFloat(p) * 26, y: floorY - 76 + CGFloat(p) * 8)
+            let shoulder = CGPoint(x: hip.x + CGFloat(p) * 44, y: hip.y - 46 + CGFloat(p) * 34)
+            let hand = CGPoint(x: shoulder.x, y: shoulder.y + 42)
+            let head = CGPoint(x: shoulder.x + CGFloat(p) * 12, y: shoulder.y - 14 + CGFloat(p) * 8)
+            line(ankle, knee)
+            line(knee, hip, color: accent, width: 5)
+            line(hip, shoulder, color: accent, width: 5)
+            line(shoulder, hand)
+            dot(head, r: 9, color: .white)
+            dot(hand, r: 6, color: .orange)
+
+        case .press:
+            let hip = CGPoint(x: cx, y: floorY - 36)
+            let shoulder = CGPoint(x: cx, y: floorY - 82)
+            let head = CGPoint(x: cx, y: shoulder.y - 16)
+            let lift = CGFloat(p) * 40
+            let lElbow = CGPoint(x: cx - 28 + CGFloat(p) * 8, y: shoulder.y + 8 - lift * 0.5)
+            let rElbow = CGPoint(x: cx + 28 - CGFloat(p) * 8, y: shoulder.y + 8 - lift * 0.5)
+            let lHand = CGPoint(x: cx - 26 + CGFloat(p) * 4, y: shoulder.y - 6 - lift)
+            let rHand = CGPoint(x: cx + 26 - CGFloat(p) * 4, y: shoulder.y - 6 - lift)
+            line(hip, shoulder)
+            line(shoulder, lElbow, color: accent, width: 5)
+            line(lElbow, lHand, color: accent, width: 5)
+            line(shoulder, rElbow, color: accent, width: 5)
+            line(rElbow, rHand, color: accent, width: 5)
+            line(CGPoint(x: lHand.x - 16, y: lHand.y), CGPoint(x: rHand.x + 16, y: rHand.y), color: .orange, width: 4)
+            dot(head, r: 9, color: .white)
+
+        case .pulldown:
+            let hip = CGPoint(x: cx, y: floorY - 30)
+            let shoulder = CGPoint(x: cx, y: floorY - 76)
+            let head = CGPoint(x: cx, y: shoulder.y - 16)
+            let pull = CGFloat(p) * 38
+            let lHand = CGPoint(x: cx - 34, y: shoulder.y - 46 + pull)
+            let rHand = CGPoint(x: cx + 34, y: shoulder.y - 46 + pull)
+            let lElbow = CGPoint(x: cx - 30 + CGFloat(p) * 8, y: shoulder.y - 14 + pull * 0.7)
+            let rElbow = CGPoint(x: cx + 30 - CGFloat(p) * 8, y: shoulder.y - 14 + pull * 0.7)
+            line(hip, shoulder, color: accent, width: 5)
+            line(shoulder, lElbow, color: accent, width: 4)
+            line(lElbow, lHand)
+            line(shoulder, rElbow, color: accent, width: 4)
+            line(rElbow, rHand)
+            line(CGPoint(x: lHand.x - 10, y: lHand.y), CGPoint(x: rHand.x + 10, y: rHand.y), color: .orange, width: 4)
+            dot(head, r: 9, color: .white)
+
+        case .row:
+            let hip = CGPoint(x: cx - 18, y: floorY - 34)
+            let shoulder = CGPoint(x: cx - 12, y: floorY - 82)
+            let head = CGPoint(x: shoulder.x, y: shoulder.y - 16)
+            let pull = CGFloat(p) * 36
+            let elbow = CGPoint(x: shoulder.x + 28 - pull, y: shoulder.y + 18)
+            let hand = CGPoint(x: shoulder.x + 56 - pull, y: shoulder.y + 20)
+            line(hip, shoulder, color: accent, width: 5)
+            line(shoulder, elbow, color: accent, width: 5)
+            line(elbow, hand)
+            dot(head, r: 9, color: .white)
+            dot(hand, r: 6, color: .orange)
+
+        case .fly:
+            let hip = CGPoint(x: cx, y: floorY - 30)
+            let shoulder = CGPoint(x: cx, y: floorY - 78)
+            let head = CGPoint(x: cx, y: shoulder.y - 16)
+            let angle = CGFloat(p) * 1.35
+            let armLen: CGFloat = 48
+            let lHand = CGPoint(x: shoulder.x - sin(angle) * armLen - 12, y: shoulder.y + cos(angle) * armLen)
+            let rHand = CGPoint(x: shoulder.x + sin(angle) * armLen + 12, y: shoulder.y + cos(angle) * armLen)
+            line(hip, shoulder)
+            line(shoulder, lHand, color: accent, width: 5)
+            line(shoulder, rHand, color: accent, width: 5)
+            dot(head, r: 9, color: .white)
+            dot(lHand, r: 5, color: .orange)
+            dot(rHand, r: 5, color: .orange)
+
+        case .curl:
+            let hip = CGPoint(x: cx - 6, y: floorY - 32)
+            let shoulder = CGPoint(x: cx - 6, y: floorY - 82)
+            let elbow = CGPoint(x: cx - 4, y: floorY - 48)
+            let angle = CGFloat(p) * 2.1
+            let forearm: CGFloat = 34
+            let hand = CGPoint(x: elbow.x + sin(angle) * forearm, y: elbow.y + cos(angle) * forearm)
+            let head = CGPoint(x: shoulder.x, y: shoulder.y - 16)
+            line(hip, shoulder)
+            line(shoulder, elbow, color: .white, width: 4)
+            line(elbow, hand, color: accent, width: 5)
+            dot(head, r: 9, color: .white)
+            dot(hand, r: 6, color: .orange)
+        }
     }
 }
 
